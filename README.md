@@ -83,7 +83,10 @@ Smart Asset Manager は、社内備品の貸出状況を管理するための業
 
 ## スクリーンショット
 
-※後ほど追加
+![備品一覧](images/dashboard.png)
+![備品詳細](images/detail.png)
+![貸出一覧](images/history.png)
+
 
 ---
 
