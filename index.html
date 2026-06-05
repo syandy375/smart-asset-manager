@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Asset Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Smart Asset Manager</h1>
+        <p class="subtitle">AI対応予定の備品管理ツール</p>
+      </div>
+      <button type="button" id="resetButton" class="btn btn-danger-outline">データリセット</button>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <nav class="tab-nav" aria-label="画面切り替え">
+      <button type="button" class="tab-button active" data-tab="asset-list">備品一覧</button>
+      <button type="button" class="tab-button" data-tab="asset-form">備品登録</button>
+      <button type="button" class="tab-button" data-tab="rental-history">貸出履歴</button>
+    </nav>
+
+    <section id="asset-list" class="tab-panel active" aria-labelledby="assetListTab">
+      <section class="dashboard" aria-label="ダッシュボード">
+        <article class="summary-card">
+          <span class="card-label">登録備品数</span>
+          <strong id="totalAssets">0</strong>
+        </article>
+        <article class="summary-card">
+          <span class="card-label">貸出中</span>
+          <strong id="rentedAssets">0</strong>
+        </article>
+        <article class="summary-card">
+          <span class="card-label">利用可能</span>
+          <strong id="availableAssets">0</strong>
+        </article>
+        <article class="summary-card alert-card">
+          <span class="card-label">返却期限超過</span>
+          <strong id="overdueAssets">0</strong>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="searchTitle">
+        <div class="search-heading">
+          <h2 id="searchTitle">検索・絞り込み</h2>
+          <p>備品名、カテゴリ、メーカー、利用者名などで検索できます</p>
+        </div>
+        <div class="search-bar">
+          <label class="search-field keyword-field">
+            <span>キーワード</span>
+            <input type="search" id="keywordSearch" placeholder="検索キーワードを入力">
+          </label>
+          <label class="search-field status-field">
+            <span>ステータス</span>
+            <select id="statusFilter">
+              <option value="すべて">すべて</option>
+              <option value="利用可能">利用可能</option>
+              <option value="貸出中">貸出中</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="assetListTitle">
+        <div class="section-heading">
+          <div>
+            <h2 id="assetListTitle">備品一覧</h2>
+            <p>行クリックで詳細確認できます。貸出・返却・編集・削除もここから実行できます。</p>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>備品ID</th>
+                <th>備品名</th>
+                <th>カテゴリ</th>
+                <th>ステータス</th>
+                <th>現在の利用者</th>
+                <th>保管場所</th>
+                <th>返却予定日</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="assetTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="asset-form" class="tab-panel panel" aria-labelledby="formTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="formTitle">備品登録フォーム</h2>
+          <p>社内備品の基本情報を登録・更新します。</p>
+        </div>
+        <span id="formModeBadge" class="mode-badge">新規登録</span>
+      </div>
+
+      <form id="assetForm" class="asset-form">
+        <input type="hidden" id="editingAssetId">
+
+        <div class="form-grid">
+          <label>
+            備品名 <span class="required">必須</span>
+            <input type="text" id="assetName" required placeholder="例：ノートPC">
+          </label>
+          <label>
+            カテゴリ <span class="required">必須</span>
+            <input type="text" id="assetCategory" required placeholder="例：PC">
+          </label>
+          <label>
+            メーカー
+            <input type="text" id="assetMaker" placeholder="例：Dell">
+          </label>
+          <label>
+            型番
+            <input type="text" id="assetModelNumber" placeholder="例：Latitude 5440">
+          </label>
+          <label>
+            シリアル番号
+            <input type="text" id="assetSerialNumber" placeholder="例：SN123456">
+          </label>
+          <label>
+            購入日
+            <input type="date" id="assetPurchaseDate">
+          </label>
+          <label>
+            保管場所
+            <input type="text" id="assetLocation" placeholder="例：本社 保管棚A">
+          </label>
+          <label class="full-width">
+            備考
+            <textarea id="assetNote" rows="3" placeholder="管理上のメモを入力"></textarea>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submitAssetButton" class="btn btn-primary">登録</button>
+          <button type="button" id="cancelEditButton" class="btn btn-secondary hidden">編集キャンセル</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="rental-history" class="tab-panel panel" aria-labelledby="historyTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="historyTitle">貸出履歴</h2>
+          <p>貸出登録と返却登録の履歴を確認できます。</p>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>履歴ID</th>
+              <th>備品ID</th>
+              <th>備品名</th>
+              <th>利用者</th>
+              <th>所属</th>
+              <th>メール</th>
+              <th>貸出日</th>
+              <th>返却予定日</th>
+              <th>返却日</th>
+              <th>ステータス</th>
+              <th>備考</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="assetDetailDialog" class="asset-detail-dialog">
+    <div class="detail-modal">
+      <div class="dialog-header">
+        <div>
+          <h2>備品詳細</h2>
+          <p id="detailAssetTitle">備品情報を表示中</p>
+        </div>
+        <button type="button" id="closeDetailDialog" class="icon-button" aria-label="閉じる">×</button>
+      </div>
+
+      <div class="detail-content">
+        <section class="detail-section" aria-labelledby="basicInfoTitle">
+          <h3 id="basicInfoTitle">基本情報</h3>
+          <dl id="detailBasicInfo" class="detail-grid"></dl>
+        </section>
+
+        <section class="detail-section" aria-labelledby="usageInfoTitle">
+          <h3 id="usageInfoTitle">現在の利用状況</h3>
+          <dl id="detailUsageInfo" class="detail-grid"></dl>
+        </section>
+      </div>
+
+      <div class="form-actions dialog-actions detail-actions">
+        <button type="button" id="detailEditButton" class="btn btn-edit">編集</button>
+        <button type="button" id="detailRentButton" class="btn btn-warning">貸出</button>
+        <button type="button" id="detailReturnButton" class="btn btn-return">返却</button>
+        <button type="button" id="detailCloseButton" class="btn btn-secondary">閉じる</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="rentalDialog" class="rental-dialog">
+    <form id="rentalForm" method="dialog">
+      <div class="dialog-header">
+        <div>
+          <h2>貸出登録</h2>
+          <p id="rentalTargetName">対象備品を選択中</p>
+        </div>
+        <button type="button" id="closeRentalDialog" class="icon-button" aria-label="閉じる">×</button>
+      </div>
+
+      <input type="hidden" id="rentalAssetId">
+
+      <div class="form-grid dialog-grid">
+        <label>
+          利用者名 <span class="required">必須</span>
+          <input type="text" id="rentalUserName" required placeholder="例：山田 花子">
+        </label>
+        <label>
+          所属
+          <input type="text" id="rentalDepartment" placeholder="例：営業部">
+        </label>
+        <label>
+          メールアドレス
+          <input type="email" id="rentalEmail" placeholder="例：yamada@example.com">
+        </label>
+        <label>
+          貸出日 <span class="required">必須</span>
+          <input type="date" id="rentalDate" required>
+        </label>
+        <label>
+          返却予定日 <span class="required">必須</span>
+          <input type="date" id="rentalDueDate" required>
+        </label>
+        <label class="full-width">
+          備考
+          <textarea id="rentalNote" rows="3" placeholder="貸出時のメモを入力"></textarea>
+        </label>
+      </div>
+
+      <div class="form-actions dialog-actions">
+        <button type="submit" class="btn btn-warning">貸出登録</button>
+        <button type="button" id="cancelRentalButton" class="btn btn-secondary">キャンセル</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="app-footer">
+    <div class="container">
+      <small>Smart Asset Manager Ver.1 - HTML / CSS / JavaScript / localStorage</small>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
