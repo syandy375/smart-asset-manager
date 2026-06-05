@@ -4,6 +4,10 @@
 
 AI対応予定の備品管理ツール
 
+## デモ
+
+https://syandy375.github.io/smart-asset-manager/
+
 ## 概要
 
 Smart Asset Manager は、社内備品の貸出状況を管理するための業務改善Webアプリです。
@@ -83,10 +87,19 @@ Smart Asset Manager は、社内備品の貸出状況を管理するための業
 
 ## スクリーンショット
 
-![備品一覧](images/dashboard.png)
-![備品詳細](images/detail.png)
-![貸出一覧](images/history.png)
+## スクリーンショット
 
+### 備品一覧
+
+<img src="images/dashboard.png" width="80%">
+
+### 備品登録
+
+<img src="images/detail.png" width="80%">
+
+### 貸出履歴
+
+<img src="images/history.png" width="80%">
 
 ---
 
